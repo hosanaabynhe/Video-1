@@ -21,13 +21,11 @@ jobs:
             libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libgbm-dev libcups2
 
       - name: Install npm packages
-        run: npm install
+        run: npm ci
 
       - name: Prepare assets
         run: |
-          mkdir -p public out
-          cp ./*.m4a public/audio.m4a
-          cp ./*.jpg public/photo.jpg
+          mkdir -p out
           DUR=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 public/audio.m4a)
           echo "Audio duration: $DUR seconds"
           echo "DUR=$DUR" >> "$GITHUB_ENV"
