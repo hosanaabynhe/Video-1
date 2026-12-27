@@ -1,0 +1,34 @@
+name: 30-minute slides video
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/slides-30min.yml']
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils ffmpeg
+
+      - name: Turn PDF pages into images
+        run: |
+          mkdir pages out
+          pdftoppm -png -scale-to-x 1280 -scale-to-y -1 computational.pdf pages/p
+
+      - name: Make 30-minute video
+        run: |
+          N=$(ls pages/*.png | wc -l)
+          ffmpeg -y -framerate "$N/1800" -pattern_type glob -i 'pages/*.png' \
+            -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=10,tpad=stop_mode=clone:stop_duration=10" \
+            -t 1800 -c:v libx264 -tune stillimage -pix_fmt yuv420p out/video-30min.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-30min
+          path: out/video-30min.mp4
