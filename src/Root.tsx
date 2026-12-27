@@ -1,26 +1,19 @@
 import React from 'react';
-import {CalculateMetadataFunction, Composition} from 'remotion';
-import {Sketch, SketchProps} from './Sketch';
+import {Composition} from 'remotion';
+import {Tactic} from './Tactic';
 
-const FPS = 24;
+const FPS = 30;
 
-const calculateMetadata: CalculateMetadataFunction<SketchProps> = ({props}) => {
-  return {
-    durationInFrames: Math.max(FPS, Math.ceil(props.durationInSeconds * FPS)),
-  };
-};
-
+// The id stays "Sketch" because the "Render video" workflow renders that id.
 export const Root: React.FC = () => {
   return (
     <Composition
       id="Sketch"
-      component={Sketch}
-      width={1280}
-      height={720}
+      component={Tactic}
+      width={1080}
+      height={1920}
       fps={FPS}
-      durationInFrames={FPS * 10}
-      defaultProps={{durationInSeconds: 10, drawSeconds: 25}}
-      calculateMetadata={calculateMetadata}
+      durationInFrames={FPS * 30}
     />
   );
 };
